@@ -5,6 +5,7 @@ REST API for a personal media list: Express 5, Prisma 7 on SQLite, Zod 4, run as
 ## Docs
 
 - `PRD.md`: read before changing product behaviour (statuses, rating, completion date, ownership, accounts) or when a rule is unclear; its open questions are undecided, so ask instead of choosing.
+- `ROADMAP.md`: read when choosing the next task or before starting one from it.
 
 ## Reuse before adding
 
