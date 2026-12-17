@@ -177,13 +177,23 @@ paths:
         creation time). With `sort=rating` the items are ordered by rating
         instead: items without a rating always come last, and items with the
         same rating (or without one) stay newest first. The list is filtered
-        first, then sorted, then split into pages; sorting does not change
-        `totalItems` or `totalPages`. A page past the last one returns an
-        empty `items` list. Query parameters not listed here are ignored.
+        by every given condition (`type`, `status`) first, then sorted, then
+        split into pages; `totalItems` and `totalPages` count only the items
+        that pass the filter, and sorting does not change them. A page past
+        the last one returns an empty `items` list. Query parameters not
+        listed here are ignored.
       operationId: listMedia
       security:
         - sessionCookie: []
       parameters:
+        - name: type
+          in: query
+          description: |
+            Return only items of this type. Without `type` the list holds
+            items of every type. Values are case-sensitive, spaces are kept as
+            part of the value, and `type` may be given only once.
+          schema:
+            $ref: "#/components/schemas/MediaType"
         - name: status
           in: query
           description: Return only items with this status.
@@ -285,10 +295,46 @@ paths:
                     perPage: 3
                     totalItems: 18
                     totalPages: 6
+                filteredByType:
+                  summary: "type=book&status=completed&perPage=2"
+                  value:
+                    items:
+                      - id: 44
+                        title: Dune
+                        type: book
+                        status: completed
+                        rating: 5
+                        completedAt: "2026-12-17T03:56:49.397Z"
+                        createdAt: "2026-12-16T15:56:49.397Z"
+                        updatedAt: "2026-12-16T15:56:49.397Z"
+                      - id: 33
+                        title: The Martian
+                        type: book
+                        status: completed
+                        rating: 5
+                        completedAt: "2026-12-06T03:56:49.397Z"
+                        createdAt: "2026-12-05T15:56:49.397Z"
+                        updatedAt: "2026-12-05T15:56:49.397Z"
+                    page: 1
+                    perPage: 2
+                    totalItems: 5
+                    totalPages: 3
+                noItemsOfType:
+                  summary: No items match, such as type=movie&status=in_progress
+                  value:
+                    items: []
+                    page: 1
+                    perPage: 20
+                    totalItems: 0
+                    totalPages: 0
         "400":
           description: |
             A query parameter is invalid, is given more than once, or `order`
-            is given without `sort`.
+            is given without `sort`. For `type` this covers an unknown value
+            (`type=music`), another case (`type=Book`), spaces around the
+            value (`type=%20book`), an empty value (`type=`) and a repeated
+            `type`, even with the same value. All invalid parameters are
+            listed together.
           content:
             application/json:
               schema:
@@ -303,6 +349,21 @@ paths:
                         - 'Invalid option: expected one of "planned"|"in_progress"|"completed"'
                       page: ["Too small: expected number to be >=1"]
                       perPage: ["Too big: expected number to be <=100"]
+                invalidType:
+                  summary: Invalid or repeated type, such as type=Book
+                  value:
+                    message: 'type: Invalid option: expected one of "book"|"movie"|"series"|"game"'
+                    errors:
+                      type:
+                        - 'Invalid option: expected one of "book"|"movie"|"series"|"game"'
+                invalidTypeAndPage:
+                  summary: "type=music&page=0"
+                  value:
+                    message: 'type: Invalid option: expected one of "book"|"movie"|"series"|"game"'
+                    errors:
+                      type:
+                        - 'Invalid option: expected one of "book"|"movie"|"series"|"game"'
+                      page: ["Too small: expected number to be >=1"]
                 invalidSort:
                   summary: Invalid or repeated sort
                   value:
