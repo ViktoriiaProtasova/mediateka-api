@@ -8,7 +8,7 @@ A REST API for a personal media list. Each user is one person who keeps their ow
 
 - **Accounts:** register with email and password, log in, log out, and get the current user. Login starts a session held in a cookie.
 - **Media items:** create, list, view, update and delete items in your own list. An item has a title, a type (`book`, `movie`, `series`, `game`), a status (`planned`, `in_progress`, `completed`), a rating and a completion date.
-- **List:** filter by status, paginate, newest first.
+- **List:** filter by status, paginate, newest first by default; optionally sort by rating, highest or lowest first, with unrated items last.
 - **API documentation:** an OpenAPI description and a Swagger UI page at `/docs`.
 
 There are no other features at present.

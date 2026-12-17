@@ -174,8 +174,12 @@ paths:
       summary: List your items
       description: |
         Returns one page of the logged-in user's items, newest first (by
-        creation time). A page past the last one returns an empty `items`
-        list. Query parameters not listed here are ignored.
+        creation time). With `sort=rating` the items are ordered by rating
+        instead: items without a rating always come last, and items with the
+        same rating (or without one) stay newest first. The list is filtered
+        first, then sorted, then split into pages; sorting does not change
+        `totalItems` or `totalPages`. A page past the last one returns an
+        empty `items` list. Query parameters not listed here are ignored.
       operationId: listMedia
       security:
         - sessionCookie: []
@@ -185,6 +189,23 @@ paths:
           description: Return only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: sort
+          in: query
+          description: |
+            Field to sort by. The only value is `rating`. Without `sort` the
+            list is newest first.
+          schema:
+            type: string
+            enum: [rating]
+        - name: order
+          in: query
+          description: |
+            Sort direction, allowed only together with `sort`: `desc` puts the
+            highest rating first, `asc` the lowest. Without `order` the
+            direction is `desc`. Values are case-sensitive.
+          schema:
+            type: string
+            enum: [asc, desc]
         - name: page
           in: query
           description: Page number, from 1.
@@ -207,41 +228,99 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MediaPage"
-              example:
-                items:
-                  - id: 44
-                    title: Dune
-                    type: book
-                    status: completed
-                    rating: 5
-                    completedAt: "2026-12-17T02:08:49.376Z"
-                    createdAt: "2026-12-16T14:08:49.376Z"
-                    updatedAt: "2026-12-16T14:08:49.376Z"
-                  - id: 43
-                    title: Baldur's Gate 3
-                    type: game
-                    status: in_progress
-                    rating: null
-                    completedAt: null
-                    createdAt: "2026-12-15T14:08:49.376Z"
-                    updatedAt: "2026-12-15T14:08:49.376Z"
-                page: 1
-                perPage: 2
-                totalItems: 44
-                totalPages: 22
+              examples:
+                newestFirst:
+                  summary: Default order, newest first
+                  value:
+                    items:
+                      - id: 44
+                        title: Dune
+                        type: book
+                        status: completed
+                        rating: 5
+                        completedAt: "2026-12-17T02:08:49.376Z"
+                        createdAt: "2026-12-16T14:08:49.376Z"
+                        updatedAt: "2026-12-16T14:08:49.376Z"
+                      - id: 43
+                        title: Baldur's Gate 3
+                        type: game
+                        status: in_progress
+                        rating: null
+                        completedAt: null
+                        createdAt: "2026-12-15T14:08:49.376Z"
+                        updatedAt: "2026-12-15T14:08:49.376Z"
+                    page: 1
+                    perPage: 2
+                    totalItems: 44
+                    totalPages: 22
+                sortedByRating:
+                  summary: "sort=rating&order=asc&status=completed&perPage=3"
+                  value:
+                    items:
+                      - id: 7
+                        title: The Office
+                        type: series
+                        status: completed
+                        rating: 1
+                        completedAt: "2026-11-10T02:08:49.376Z"
+                        createdAt: "2026-11-09T14:08:49.376Z"
+                        updatedAt: "2026-11-09T14:08:49.376Z"
+                      - id: 13
+                        title: Fargo
+                        type: series
+                        status: completed
+                        rating: 2
+                        completedAt: "2026-11-16T02:08:49.376Z"
+                        createdAt: "2026-11-15T14:08:49.376Z"
+                        updatedAt: "2026-11-15T14:08:49.376Z"
+                      - id: 11
+                        title: Interstellar
+                        type: movie
+                        status: completed
+                        rating: 2
+                        completedAt: "2026-11-14T02:08:49.376Z"
+                        createdAt: "2026-11-13T14:08:49.376Z"
+                        updatedAt: "2026-11-13T14:08:49.376Z"
+                    page: 1
+                    perPage: 3
+                    totalItems: 18
+                    totalPages: 6
         "400":
-          description: A query parameter is invalid.
+          description: |
+            A query parameter is invalid, is given more than once, or `order`
+            is given without `sort`.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ValidationError"
-              example:
-                message: 'status: Invalid option: expected one of "planned"|"in_progress"|"completed"'
-                errors:
-                  status:
-                    - 'Invalid option: expected one of "planned"|"in_progress"|"completed"'
-                  page: ["Too small: expected number to be >=1"]
-                  perPage: ["Too big: expected number to be <=100"]
+              examples:
+                invalidValues:
+                  summary: Invalid values
+                  value:
+                    message: 'status: Invalid option: expected one of "planned"|"in_progress"|"completed"'
+                    errors:
+                      status:
+                        - 'Invalid option: expected one of "planned"|"in_progress"|"completed"'
+                      page: ["Too small: expected number to be >=1"]
+                      perPage: ["Too big: expected number to be <=100"]
+                invalidSort:
+                  summary: Invalid or repeated sort
+                  value:
+                    message: 'sort: Invalid input: expected "rating"'
+                    errors:
+                      sort: ['Invalid input: expected "rating"']
+                invalidOrder:
+                  summary: Invalid or repeated order, such as order=DESC
+                  value:
+                    message: 'order: Invalid option: expected one of "asc"|"desc"'
+                    errors:
+                      order: ['Invalid option: expected one of "asc"|"desc"']
+                orderWithoutSort:
+                  summary: order without sort
+                  value:
+                    message: "order: order is allowed only with sort=rating"
+                    errors:
+                      order: [order is allowed only with sort=rating]
         "401":
           $ref: "#/components/responses/Unauthorized"
     post:

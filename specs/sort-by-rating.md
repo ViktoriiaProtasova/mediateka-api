@@ -26,7 +26,7 @@ Each case returns 400 with the standard `{ message, errors }` body, the problem 
 
 - `sort` with any value other than `rating`.
 - `order` with any value other than `asc` or `desc`. Values are case-sensitive: `order=DESC` is 400.
-- `order` without `sort`: the error is under `order`, because `order` works only together with `sort`.
+- `order` without `sort`: the error is under `order`, because `order` works only together with `sort`. Its text is `order is allowed only with sort=rating`. It comes together with the errors of other parameters: `order=asc&page=0` lists both `order` and `page`. When `order` itself has an invalid value, only that error is listed under `order`.
 
 ### With other list parameters
 
