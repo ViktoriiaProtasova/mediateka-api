@@ -10,8 +10,9 @@ A person running the API locally can read every `/auth` and `/media` endpoint in
 
 ### The page and the file
 
-- `GET /docs` shows a Swagger UI page built from `docs/openapi.yaml`.
+- `GET /docs` redirects with 301 to `/docs/`, which shows a Swagger UI page built from `docs/openapi.yaml`.
 - `GET /docs/openapi.yaml` returns the description file itself.
+- Any other path under `/docs` that is not one of the page's own files returns `404 Route not found`. The stock Petstore page that ships with Swagger UI (`/docs/index.html`, `/docs/swagger-initializer.js`) is not served.
 - Both answer without logging in, whatever the `NODE_ENV`.
 - The description covers `/auth` and `/media` only; `/docs` and `/docs/openapi.yaml` do not appear in it.
 - All text in the description and on the page is in English.
@@ -60,7 +61,7 @@ The description's introduction says, briefly:
 
 ### Keeping it current
 
-- `CLAUDE.md`, section Docs, has a line: `docs/openapi.yaml` is updated whenever an endpoint changes.
+- `CLAUDE.md`, section Docs, has the line: "`docs/openapi.yaml`: update it in the same change whenever an endpoint's parameters, request, response or errors change."
 - `README.md` has a line linking to `http://localhost:3000/docs`.
 - `PRD.md`, section Features, lists API documentation. This change ships with the code.
 

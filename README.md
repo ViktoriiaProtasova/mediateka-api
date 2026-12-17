@@ -35,6 +35,8 @@ Stack: Node.js 24, Express 5, Prisma 7 with SQLite, Zod 4.
 
    The server listens on `http://localhost:3000` and restarts when a file changes. To use a different port, change `PORT` in `.env`.
 
+4. Open the API documentation at [http://localhost:3000/docs](http://localhost:3000/docs). You can call every endpoint from that page: log in first with `POST /auth/login`.
+
 ## Demo user
 
 | Email              | Password      |
