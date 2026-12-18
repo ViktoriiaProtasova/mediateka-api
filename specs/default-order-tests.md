@@ -22,7 +22,7 @@ In `GET /media` without `sort`:
 
 ### How the tests behave
 
-The tests follow `specs/sort-by-rating-tests.md`, section "Running the tests", with one exception: items that need exactly the same creation time, or a creation time earlier than that of items added before them, are stored directly in `test.db`, because the API sets the creation time itself and cannot give items such times. Every other piece of data is created through the API.
+The tests follow `specs/sort-by-rating-tests.md`, section "Running the tests", with one exception: items that need exactly the same creation time, or a creation time earlier than that of items added before them, are stored directly in `test.db`, because the API sets the creation time itself and cannot give items such times. A test that needs such items may store all of its items directly, so that their creation times are set in one place. Every other piece of data is created through the API.
 
 A test with stored same-time items checks that its data still tests the tie-break: ordered by creation time alone, without the tie-break, those items must come back in an order other than the expected one. When the two orders match, the test fails with a message that its data no longer checks the tie-break.
 
