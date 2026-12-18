@@ -21,19 +21,20 @@ REST API for a personal media list: Express 5, Prisma 7 on SQLite, Zod 4, run as
 
 ## Checks
 
-Run all three after a change; each must pass:
+Run all four after a change; each must pass:
 
 ```sh
 npm run lint
 npm run typecheck
 npm run format:check
+npm test
 ```
 
 Smoke check: start `npm run dev`, then `curl -i http://localhost:3000/auth/me` answers `401 {"message":"Unauthorized"}`. The smoke check only reads; logging in writes a session to `dev.db`.
 
 Feature check: log in and create, change or delete items as the feature needs, then delete every item you created.
 
-There are no tests yet and no `test` script.
+A new feature or behaviour change comes with tests for its spec's "Done when" items and edge cases in the same change.
 
 ## Gotchas
 
