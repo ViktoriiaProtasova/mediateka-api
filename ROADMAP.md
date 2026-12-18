@@ -3,3 +3,6 @@
 - done: API documentation: an OpenAPI description in `docs/openapi.yaml` and a Swagger UI page; when an endpoint changes, the description is updated together with the code
 - done: sort the media list by rating
 - done: filter the media list by type
+- in progress: tests: automated tests for every "Done when" item and edge case in specs/sort-by-rating.md, an npm test script and the command in CLAUDE.md
+- todo: tests for ownership on every /media endpoint
+- todo: tests for every "Done when" item and edge case in specs/filter-by-type.md
