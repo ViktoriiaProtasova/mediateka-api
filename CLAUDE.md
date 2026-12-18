@@ -18,7 +18,7 @@ REST API for a personal media list: Express 5, Prisma 7 on SQLite, Zod 4, run as
 - `mediaSelect` in `src/media/media.service.ts` as the item response shape (it leaves out `userId`).
 - Schemas in `src/media/media.schema.ts` (`mediaTypeSchema`, `mediaStatusSchema`, `ratingSchema`, `createMediaSchema`, `updateMediaSchema`, `listMediaQuerySchema`, `mediaIdParamsSchema`) and `src/auth/auth.schema.ts` (`registerSchema`, `loginSchema`). Build enum schemas from `generated/prisma/enums.ts`, as these do.
 - `env` in `src/config/env.ts` for configuration; add new variables to its schema and to `.env.example`.
-- `newUser`, `addItem`, `rated`, `list`, `ids` and `expect400` in `src/test/api-helpers.ts`: shared helpers for API tests. New tests import them instead of keeping their own copies.
+- `newUser`, `addItem`, `rated`, `list`, `ids`, `expect400` and `expectErrorBody` in `src/test/api-helpers.ts`: shared helpers for API tests. New tests import them instead of keeping their own copies.
 
 ## Checks
 

@@ -1,4 +1,4 @@
-// Shared helpers for API tests: users, items and GET /media requests.
+// Shared helpers for API tests: users, items, GET /media requests and 400 body checks.
 import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { expect } from "vitest";
@@ -71,13 +71,20 @@ export function ids(body: ListBody): number[] {
   return body.items.map((item) => item.id);
 }
 
-// Checks a 400 body: message is a string, errors an object with exactly `keys`.
+// Checks a GET /media 400 response; see expectErrorBody.
 export async function expect400(
   agent: Agent,
   query: string,
   keys: string[],
 ): Promise<Record<string, string[]>> {
-  const res = await agent.get(`/media?${query}`);
+  return expectErrorBody(await agent.get(`/media?${query}`), keys);
+}
+
+// Checks any 400 response: message is a string, errors an object with exactly `keys`.
+export function expectErrorBody(
+  res: request.Response,
+  keys: string[],
+): Record<string, string[]> {
   expect(res.status).toBe(400);
   const body = res.body as ErrorBody;
   expect(typeof body.message).toBe("string");
