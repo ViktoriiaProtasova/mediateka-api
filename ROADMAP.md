@@ -7,4 +7,4 @@
 - done: tests for ownership on every /media endpoint
 - done: tests for every "Done when" item and edge case in specs/filter-by-type.md
 - todo: tests for the default list order, including items with the same creation time
-- in progress: tests for 401 without a session on every /media endpoint
+- done: tests for 401 without a session on every /media endpoint

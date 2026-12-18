@@ -30,17 +30,20 @@ export type ItemInput = {
   rating?: number;
 };
 
+// The password of every user newUser creates.
+export const PASSWORD = "password123";
+
 // A new user with a unique email; the agent keeps the session cookie.
 export async function newUser(
   prefix: string,
-): Promise<{ agent: Agent; userId: number }> {
+): Promise<{ agent: Agent; userId: number; email: string }> {
   const agent = request.agent(app);
   const email = `${prefix}-${randomUUID()}@test.local`;
   const res = await agent
     .post("/auth/register")
-    .send({ email, password: "password123" });
+    .send({ email, password: PASSWORD });
   expect(res.status).toBe(201);
-  return { agent, userId: (res.body as { id: number }).id };
+  return { agent, userId: (res.body as { id: number }).id, email };
 }
 
 // Creates an item through the API; the type is book unless given.

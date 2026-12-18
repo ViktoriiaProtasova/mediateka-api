@@ -30,6 +30,8 @@ Each of these five cases is tested on every endpoint, with a request that would 
 
 Each request returns the unauthorized response.
 
+In cases 4 and 5, the token from the login response is checked before it is invalidated: it has the shape of an issued token (43 characters of base64url) and `GET /media` with it returns 200. So a refusal comes from the logout or the expiry, not from a broken token. The unknown token of case 3 is checked against the same shape.
+
 ### Nothing changes
 
 In each of the five cases:
@@ -51,6 +53,8 @@ In case 1 only, each request below, which with the owner's session would return 
 - `GET`, `PATCH` and `DELETE /media/:id` with an id that belongs to no item.
 - `GET`, `PATCH` and `DELETE /media/:id` on another user's item: 401, not 404.
 - `PATCH /media/:id` with an invalid body on an existing item.
+
+Each test first sends the same request with a session and checks that it returns the 400 or 404 above; for another user's item that session belongs to a user who does not own it. Then the request without a cookie returns the unauthorized response.
 
 ## Edge cases
 
