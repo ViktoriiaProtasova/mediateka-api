@@ -1,31 +1,16 @@
 // Tests for specs/sort-by-rating.md: sorting GET /media by rating.
-import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { afterAll, describe, expect, it } from "vitest";
 import { app } from "../app.ts";
 import { prisma } from "../db/prisma.ts";
-import type { MediaStatusValue } from "./media.schema.ts";
-import type { MediaItem } from "./media.service.ts";
-
-type Agent = ReturnType<typeof request.agent>;
-
-type ListBody = {
-  items: MediaItem[];
-  page: number;
-  perPage: number;
-  totalItems: number;
-  totalPages: number;
-};
-
-type ErrorBody = {
-  message: unknown;
-  errors: unknown;
-};
-
-type ItemInput = {
-  status?: MediaStatusValue;
-  rating?: number;
-};
+import {
+  addItem,
+  expect400,
+  ids,
+  list,
+  newUser as newTestUser,
+  rated,
+} from "../test/api-helpers.ts";
 
 const ORDER_WITHOUT_SORT = "order is allowed only with sort=rating";
 
@@ -33,54 +18,7 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-// A new user with a unique email; the agent keeps the session cookie.
-async function newUser(): Promise<{ agent: Agent; userId: number }> {
-  const agent = request.agent(app);
-  const email = `sort-${randomUUID()}@test.local`;
-  const res = await agent
-    .post("/auth/register")
-    .send({ email, password: "password123" });
-  expect(res.status).toBe(201);
-  return { agent, userId: (res.body as { id: number }).id };
-}
-
-async function addItem(agent: Agent, input: ItemInput = {}): Promise<number> {
-  const res = await agent
-    .post("/media")
-    .send({ title: `Item ${randomUUID()}`, type: "book", ...input });
-  expect(res.status).toBe(201);
-  return (res.body as MediaItem).id;
-}
-
-const rated = (rating: number): ItemInput => ({ status: "completed", rating });
-
-// The query string is passed as is, so repeated parameters stay repeated.
-async function list(agent: Agent, query = ""): Promise<ListBody> {
-  const res = await agent.get(`/media?${query}`);
-  expect(res.status).toBe(200);
-  return res.body as ListBody;
-}
-
-function ids(body: ListBody): number[] {
-  return body.items.map((item) => item.id);
-}
-
-async function expect400(
-  agent: Agent,
-  query: string,
-  keys: string[],
-): Promise<Record<string, string[]>> {
-  const res = await agent.get(`/media?${query}`);
-  expect(res.status).toBe(400);
-  const body = res.body as ErrorBody;
-  expect(typeof body.message).toBe("string");
-  expect(typeof body.errors).toBe("object");
-  expect(body.errors).not.toBeNull();
-  expect(Array.isArray(body.errors)).toBe(false);
-  const errors = body.errors as Record<string, string[]>;
-  expect(Object.keys(errors).sort()).toEqual([...keys].sort());
-  return errors;
-}
+const newUser = () => newTestUser("sort");
 
 describe("GET /media sort=rating: turning sorting on", () => {
   it("sort=rating without order puts the highest rating first", async () => {
