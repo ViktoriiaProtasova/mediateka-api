@@ -174,7 +174,8 @@ paths:
       summary: List your items
       description: |
         Returns one page of the logged-in user's items, newest first (by
-        creation time). With `sort=rating` the items are ordered by rating
+        creation time). Items with the same creation time are ordered with the
+        one added later first. With `sort=rating` the items are ordered by rating
         instead: items without a rating always come last, and items with the
         same rating (or without one) stay newest first. The list is filtered
         by every given condition (`type`, `status`) first, then sorted, then
