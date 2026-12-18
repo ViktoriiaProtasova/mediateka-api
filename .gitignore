@@ -4,3 +4,4 @@ node_modules
 generated/
 .claude/settings.local.json
 .DS_Store
+cookies*.txt

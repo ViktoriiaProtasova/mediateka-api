@@ -43,6 +43,6 @@ There are no tests yet and no `test` script.
 - Ownership: every media query filters by `userId`; a missing or foreign item is `404 "Media item not found"`.
 - Body schemas are `z.strictObject`, so unknown fields are rejected with 400.
 - `listMediaQuerySchema` is not strict: a query parameter missing from it is silently dropped and `GET /media` still answers 200. To add a list parameter, add it to `listMediaQuerySchema`, to `list` in `src/media/media.controller.ts` (it passes fields one by one), and to `ListParams` and `list` in `src/media/media.service.ts`.
-- `cookies.txt` from the README curl examples holds a live session token and is not in `.gitignore`. Delete it after checking and keep it out of every commit.
+- `cookies.txt` from the README curl examples holds a live session token. `cookies*.txt` is in `.gitignore`, but still delete the file after checking: the token stays valid until the session expires or you log out.
 - `npm run db:reset` erases all data in `dev.db`. The Vitest global setup deletes and recreates `test.db`.
 - Windows: stopping a background `npm run dev` task can leave the `node --watch` process and its child alive on port 3000. Stop them by PID.
